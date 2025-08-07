@@ -1,0 +1,11 @@
+opencv-python
+numpy
+fastapi
+streamlit
+plotly
+torch
+pandas
+ultralytics
+deep-sort-realtime
+streamlit
+plotly
