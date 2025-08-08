@@ -1,6 +1,6 @@
 """
 Tracking Module
-DeepSORT ile kişi takibi için güncellenmiş yapı.
+DeepSORT ile kişi takibi yapısı.
 """
 
 from deep_sort_realtime.deepsort_tracker import DeepSort

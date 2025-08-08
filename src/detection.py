@@ -1,6 +1,6 @@
 """
 Detection Module
-YOLOv8 ile insan tespiti için güncellenmiş yapı.
+YOLOv8 ile insan tespiti yapısı.
 """
 
 from ultralytics import YOLO

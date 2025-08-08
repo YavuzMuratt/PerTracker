@@ -13,11 +13,11 @@ from db import Database
 import numpy as np
 import os
 
-# Video kaynağı (örnek: data/test1.mp4)
-VIDEO_PATH = 'data/test2.mp4'
+# Video kaynağı (örnek: data/test3.mp4) #5last
+VIDEO_PATH = 'data/test3.mp4'
 video_id = os.path.basename(VIDEO_PATH)
 
-# Global değişkenler ROI çizimi için
+# ROI çizimi için global değişkenler 
 roi_points = []
 roi_polygons = []
 
@@ -27,7 +27,7 @@ def roi_mouse_callback(event, x, y, flags, param):
         roi_points.append((x, y))
         print(f"ROI noktası eklendi: ({x}, {y})")
 
-# Modül başlatma
+# Modülleri başlatma işi
 video = VideoInput(VIDEO_PATH)
 detector = Detector()
 tracker = Tracker()
@@ -38,34 +38,34 @@ def main():
     video.open()
     frame_num = 1
     
-    # İlk frame'i al ve ROI çizimi yap
+    # İlk frame'i alır ve ROI çizimi yapar
     first_frame = video.read_frame()
     if first_frame is not None:
         print("ROI çizimi başlıyor... Pipeline penceresi üzerinde çizim yapabilirsin.")
         print("Sol tık ile nokta ekle, Enter ile ROI'yi tamamla, n ile yeni ROI, q ile bitir")
         
-        # Pipeline penceresini oluştur ve mouse callback'i bağla
+        # Pipeline penceresini oluştur ve mouse callback'i bağlar
         cv2.namedWindow('Pipeline')
         cv2.setMouseCallback('Pipeline', roi_mouse_callback)
         
         while True:
-            # Frame'i kopyala ve üzerine çizim yap
+            # Frame'i kopyala ve üzerine çizim yapar
             current_disp = first_frame.copy()
             
-            # Mevcut noktaları çiz
+            # Mevcut noktaları çizer
             if len(roi_points) > 0:
                 for i in range(len(roi_points)-1):
                     cv2.line(current_disp, roi_points[i], roi_points[i+1], (0,0,255), 2)
                 for pt in roi_points:
                     cv2.circle(current_disp, pt, 3, (0,255,0), -1)
             
-            # Önceki ROI'leri çiz
+            # Önceki ROI'leri çizer
             for polygon in roi_polygons:
                 if len(polygon) > 2:
                     pts = np.array(polygon, np.int32).reshape((-1,1,2))
                     cv2.polylines(current_disp, [pts], isClosed=True, color=(255,0,0), thickness=2)
             
-            # Talimatları ekrana yaz
+            # Talimatları ekrana yazar
             cv2.putText(current_disp, "Sol tık: nokta ekle", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
             cv2.putText(current_disp, "Enter: ROI tamamla", (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
             cv2.putText(current_disp, "n: yeni ROI", (10, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,255,255), 2)
@@ -88,7 +88,7 @@ def main():
                     print(f"Son ROI {len(roi_polygons)} kaydedildi!")
                 break
         
-        # ROI'leri analytics modülüne aktar
+        # ROI'leri analytics modülüne aktarır
         analytics.roi_polygons = roi_polygons
         print(f"Toplam {len(analytics.roi_polygons)} ROI çizildi!")
     
@@ -100,25 +100,24 @@ def main():
         # Detection
         detections = detector.detect(frame)
         print(f"Frame {frame_num}: {len(detections)} tespit")
-        # Tespit edilen kutuları mavi çiz
+        # Tespit edilen kutuları mavi çizer
         for det in detections:
             x1, y1, w, h = det['bbox']
             cv2.rectangle(frame, (x1, y1), (x1+w, y1+h), (255,0,0), 2)
         # Tracking
         tracks = tracker.update(detections, frame=frame)
-        # Takip edilen kutuları yeşil ve ID ile çiz
+        # Takip edilen kutuları yeşil ve ID ile çizer
         for t in tracks:
             x1, y1, w, h = t['bbox']
             track_id = t['id']
             cv2.rectangle(frame, (x1, y1), (x1+w, y1+h), (0,255,0), 2)
             cv2.putText(frame, f'ID {track_id}', (x1, y1-10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0,255,0), 2)
-            # --- Tracking verisini kaydet ---
             db.insert_tracking(video_id, frame_num, t)
         # Analytics - ROI analizi
         region_counts = analytics.analyze_regions(tracks)
-        # ROI'leri çiz
+        # ROI'leri çizer
         analytics.draw_rois(frame)
-        # ROI'ye girmeyen kişi sayısını bul
+        # ROI'ye girmeyen kişi sayısını bulur
         roi_ids = list(region_counts.keys())
         tracks_in_roi = set()
         for t in tracks:
@@ -141,7 +140,7 @@ def main():
                     in_any_roi = True
             if not in_any_roi:
                 count_outside += 1
-        # Bölge sayılarını ekrana yaz
+        # Bölge sayılarını ekrana yazar
         y_offset = 30
         for region_id, count in region_counts.items():
             cv2.putText(frame, f'ROI {region_id}: {count} kişi', (10, y_offset), 
